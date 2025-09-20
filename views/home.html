@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Home - Solar Website</title>
+    <link rel="stylesheet" href="/public/css/style.css" />
+    <style>
+      /* Flex container for side-by-side sections */
+      .container {
+          display: flex;
+          justify-content: space-between;
+          max-width: 1200px;
+          margin: 2em auto;
+          gap: 2em;
+      }
+
+      /* Carousel container styles */
+      .carousel {
+          flex: 1 1 55%; /* take about 55% width */
+          border-radius: 10px;
+          overflow: hidden;
+          box-shadow: 0 0 15px #aaa;
+          position: relative;
+          height: 400px; /* fixed height for consistency */
+      }
+      .slides {
+          display: flex;
+          transition: transform 0.5s ease-in-out;
+          height: 100%;
+      }
+      .slide {
+          min-width: 100%;
+          position: relative;
+          color: white;
+          font-size: 1.5em;
+          font-weight: bold;
+          text-shadow: 2px 2px 8px black;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 100%;
+      }
+      .slide img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          position: absolute;
+          left: 0;
+          top: 0;
+          z-index: -1;
+      }
+      .nav-buttons {
+          position: absolute;
+          width: 100%;
+          top: 50%;
+          display: flex;
+          justify-content: space-between;
+          transform: translateY(-50%);
+          pointer-events: auto;
+      }
+      .nav-buttons button {
+          background-color: rgba(0,0,0,0.5);
+          border: none;
+          color: white;
+          font-size: 2em;
+          cursor: pointer;
+          padding: 0 12px;
+          user-select: none;
+          border-radius: 50%;
+      }
+
+      /* Enquiry form container styles */
+      form {
+          flex: 1 1 40%; /* take about 40% width */
+          background: white;
+          padding: 2em;
+          border-radius: 8px;
+          box-shadow: 0 0 10px #ccc;
+          height: 400px; /* match carousel height */
+          overflow-y: auto; /* scroll if content overflows */
+      }
+      form h2 {
+          color: #1f4c7c;
+          margin-bottom: 1em;
+      }
+      form label {
+          display: block;
+          margin: 0.5em 0 0.2em 0;
+          font-weight: bold;
+          color: #333;
+      }
+      form input, form textarea {
+          width: 100%;
+          padding: 0.6em;
+          border: 1px solid #aaa;
+          border-radius: 4px;
+          font-size: 1em;
+      }
+      form input:invalid, form textarea:invalid {
+          border: 2px solid #e74c3c;
+      }
+      form button {
+          margin-top: 1em;
+          background-color: #1f4c7c;
+          color: #fff;
+          padding: 0.8em 1.2em;
+          border: none;
+          border-radius: 5px;
+          font-size: 1.1em;
+          cursor: pointer;
+          width: 100%;
+      }
+      form button:hover {
+          background-color: #163753;
+      }
+      .message {
+          margin-top: 1em;
+          font-weight: bold;
+      }
+      .message.success {
+          color: green;
+      }
+      .message.error {
+          color: red;
+      }
+    </style>
+</head>
+<body>
+    <nav>
+        <img src="/public/images/logo.png" alt="Logo" class="logo" />
+        <a href="/">Home</a>
+        <a href="/services">Services</a>
+        <a href="/review">Review</a>
+        <a href="/about">About Us</a>
+    </nav>
+
+    <div class="container">
+        <!-- Carousel Section -->
+        <div class="carousel" aria-label="Photo and Thoughts Carousel">
+            <div class="slides" id="slides">
+                <div class="slide">
+                    <img src="/static/images/solar1.jpg" alt="Solar panels on rooftop" />
+                    "Harness the Power of the Sun for a Greener Tomorrow"
+                </div>
+                <div class="slide">
+                    <img src="/static/images/solar2.jpg" alt="Solar energy concept" />
+                    "Bright Ideas Begin with Clean Energy"
+                </div>
+                <div class="slide">
+                    <img src="/static/images/solar3.jpg" alt="Industrial solar panels" />
+                    "Sustainable Solutions for Industrial Growth"
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button id="prevBtn" aria-label="Previous Slide">&#10094;</button>
+                <button id="nextBtn" aria-label="Next Slide">&#10095;</button>
+            </div>
+        </div>
+
+        <!-- Enquiry Form Section -->
+        <form id="enquiryForm" novalidate>
+            <h2>Get in Touch - Enquiry Form</h2>
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" required minlength="3" />
+
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required />
+
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone" required pattern="^[0-9\-\+\s]{7,15}$" />
+
+            <label for="message">Message *</label>
+            <textarea id="message" name="message" required minlength="10"></textarea>
+
+            <button type="submit">Submit</button>
+            <div class="message" id="formMessage"></div>
+        </form>
+    </div>
+
+    <script>
+      const slides = document.getElementById('slides');
+      const slideCount = slides.children.length;
+      let index = 0;
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+          index = (index + 1) % slideCount;
+          updateCarousel();
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+          index = (index - 1 + slideCount) % slideCount;
+          updateCarousel();
+      });
+
+      function updateCarousel() {
+          slides.style.transform = `translateX(${-index * 100}%)`;
+      }
+
+      // Auto slide every 5 seconds
+      setInterval(() => {
+          index = (index + 1) % slideCount;
+          updateCarousel();
+      }, 5000);
+
+      // Enquiry form submit and validation
+      const form = document.getElementById('enquiryForm');
+      const formMessage = document.getElementById('formMessage');
+
+      form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          formMessage.textContent = '';
+          if (!form.checkValidity()) {
+              formMessage.textContent = 'Please fill all required fields properly.';
+              formMessage.className = 'message error';
+              return;
+          }
+
+          const formData = {
+              name: form.name.value.trim(),
+              email: form.email.value.trim(),
+              phone: form.phone.value.trim(),
+              message: form.message.value.trim()
+          };
+
+          try {
+              const response = await fetch('/api/enquiry', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(formData)
+              });
+              if (!response.ok) throw new Error('Network response was not ok');
+              const data = await response.json();
+              if(data.success){
+                  formMessage.textContent = 'Thank you for your enquiry! We will get back to you shortly.';
+                  formMessage.className = 'message success';
+                  form.reset();
+              } else {
+                  formMessage.textContent = 'Failed to submit enquiry. Please try again later.';
+                  formMessage.className = 'message error';
+              }
+          } catch (error) {
+              formMessage.textContent = 'Error submitting form: ' + error.message;
+              formMessage.className = 'message error';
+          }
+      });
+    </script>
+</body>
+</html>
