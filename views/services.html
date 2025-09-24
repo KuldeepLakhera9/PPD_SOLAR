@@ -1,27 +1,352 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>Services - Solar Website</title>
-    <link rel="stylesheet" href="/public/css/style.css" />
+<meta charset="UTF-8" />
+<title>Services - Solar Website</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="/public/css/style.css" />
+<style>
+/* Nav bar - consistent with home */
+nav {
+    background: #111a2b;
+    display: flex;
+    align-items: center;
+    padding: 1em;
+}
+nav img.logo {
+    height: 48px;
+    margin-right: 1em;
+}
+nav a {
+    color: #fff;
+    text-decoration: none;
+    margin: 0 1em;
+    font-size: 1.1em;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+nav a:hover {
+    color: #ffe160;
+}
+
+/* Page title */
+h1 {
+    text-align: center;
+    margin: 2.5rem 0 1.5rem 0;
+    font-weight: 900;
+    color: #1f4c7c;
+    font-size: 2.5rem;
+    letter-spacing: 0.03em;
+}
+
+/* Cards container */
+.services-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.8rem 2rem;
+    max-width: 1240px;
+    margin: 0 auto 4rem;
+    padding: 0 1rem;
+}
+
+/* Each Card */
+.service-card {
+    background: linear-gradient(145deg, #f0f6ff 75%, #dde9ff 100%);
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgb(34 102 226 / 10%);
+    cursor: pointer;
+    flex: 1 1 320px;
+    max-width: 320px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.service-card:hover,
+.service-card:focus {
+    transform: translateY(-12px);
+    box-shadow: 0 20px 50px rgb(34 102 226 / 25%);
+    outline: none;
+}
+
+/* Card image */
+.service-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-bottom: 3px solid #2272ff;
+    transition: transform 0.3s ease;
+}
+.service-card:hover .service-image {
+    transform: scale(1);
+}
+
+/* Card info */
+.service-title {
+    color: #0f2f62;
+    font-size: 1.3rem;
+    font-weight: 900;
+    margin: 1rem 1.25rem 0.6rem 1.25rem;
+    letter-spacing: 0.02em;
+}
+
+.service-short {
+    margin: 0 1.25rem 1.25rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #364554cc;
+    min-height: 60px;
+}
+
+.service-link {
+    margin: 0 1.25rem 2rem 1.25rem;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: #2272ff;
+    letter-spacing: 0.04em;
+}
+
+/* Modal */
+#serviceModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2000;
+    background: rgba(34, 39, 66, 0.93);
+    justify-content: center;
+    align-items: center;
+    overflow-y: auto;
+    animation: modalFadeIn 0.38s cubic-bezier(.4, 0, .2, 1);
+}
+@keyframes modalFadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+#modalContent {
+    background: white;
+    border-radius: 14px;
+    width: 95vw;
+    max-width: 640px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 2.5rem 2.75rem 2.25rem 2.75rem;
+    position: relative;
+    box-shadow: 0 6px 18px rgb(34 102 226 / 35%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1b3654;
+}
+
+#closeModal {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 2.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: #687787;
+    transition: color 0.25s ease;
+}
+#closeModal:hover {
+    color: #1b3654;
+}
+
+#modalTitle {
+    font-weight: 900;
+    font-size: 2.15rem;
+    margin-bottom: 1.2rem;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+}
+/* Modal content scrollable text styling */
+#modalBody {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #384a5a;
+}
+#modalBody ul {
+    list-style-type: disc;
+    padding-left: 1.2rem;
+}
+#modalBody ul ul {
+    list-style-type: circle;
+    margin-left: 15px;
+}
+
+@media (max-width: 768px) {
+    .services-cards {
+        flex-direction: column;
+        align-items: center;
+    }
+    .service-card {
+        max-width: 90vw;
+    }
+}
+</style>
 </head>
 <body>
-    <nav>
-        <img src="/public/images/logo.png" alt="Logo" class="logo" />
-        <a href="/">Home</a>
-        <a href="/services">Services</a>
-        <a href="/review">Review</a>
-        <a href="/about">About Us</a>
-    </nav>
-    <div class="container">
-        <h1>Our Services</h1>
-        <ul>
-            <li>Residential Rooftop Solar Installation</li>
-            <li>Commercial Solar Projects</li>
-            <li>Industrial Rooftop Solar Solutions</li>
-            <li>Solar High Mast Lighting System</li>
-        </ul>
-        <p>We help you save on electricity, go green, and get government subsidies.</p>
+<!-- Nav Bar -->
+<nav>
+    <img src="/public/images/logo.png" alt="Logo" class="logo" />
+    <a href="/">Home</a>
+    <a href="/services">Services</a>
+    <a href="/review">Review</a>
+    <a href="/about">About Us</a>
+</nav>
+
+<!-- Page Title -->
+<h1>Our Services</h1>
+
+<!-- Services Cards -->
+<div class="services-cards">
+    <div class="service-card" tabindex="0" onclick="openModal(0)" aria-label="Residential Rooftop Solar">
+        <img src="/public/images/service-residential.jpg" alt="Residential Solar" class="service-image" />
+        <div class="service-title">Residential Rooftop Solar</div>
+        <div class="service-short">Clean, free power for your home. Reduce bills, earn grid credits &amp; enjoy up to 40% subsidy.</div>
+        <div class="service-link">Learn More &raquo;</div>
     </div>
+    <div class="service-card" tabindex="0" onclick="openModal(1)" aria-label="Commercial Rooftop Solar">
+        <img src="/public/images/service-commercial.jpg" alt="Commercial Solar" class="service-image" />
+        <div class="service-title">Commercial Rooftop Solar</div>
+        <div class="service-short">Solar for offices, businesses & schools. Fast ROI, improved branding, and attractive tax benefits.</div>
+        <div class="service-link">Learn More &raquo;</div>
+    </div>
+    <div class="service-card" tabindex="0" onclick="openModal(2)" aria-label="Industrial Rooftop Solar">
+        <img src="/public/images/service-industrial.jpg" alt="Industrial Solar" class="service-image" />
+        <div class="service-title">Industrial Rooftop Solar</div>
+        <div class="service-short">High-power solar for factories, parks & warehouses. Major cost savings & ESG readiness.</div>
+        <div class="service-link">Learn More &raquo;</div>
+    </div>
+    <div class="service-card" tabindex="0" onclick="openModal(3)" aria-label="Solar High Mast Lighting">
+        <img src="/public/images/service-highmast.jpg" alt="High Mast Solar Lighting" class="service-image" />
+        <div class="service-title">Solar High Mast Lighting</div>
+        <div class="service-short">Advanced off-grid LED lighting for highways, airports, and industrial zones. Low-maintenance & eco-friendly.</div>
+        <div class="service-link">Learn More &raquo;</div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="serviceModal" aria-modal="true" tabindex="-1">
+    <div id="modalContent">
+        <span id="closeModal" role="button" aria-label="Close Modal">&times;</span>
+        <div id="modalTitle"></div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+const serviceDetails = [
+    {
+        title: "Residential Rooftop Solar",
+        html: `
+      <ul>
+        <li><b>Description:</b> Solar panels on your home generate power for all needs–lights, fans, TV, fridge, even ACs. Cut monthly bills, get green energy for 25+ years.</li>
+        <li><b>Benefits:</b>
+          <ul>
+            <li>Lower electricity bills; surplus power credited to grid.</li>
+            <li>Up to 40% government subsidy for homes (PM Surya Ghar Muft Bijli Yojana 2024).</li>
+            <li>Eco-friendly, reduces carbon footprint.</li>
+            <li>Low maintenance (clean 1–2x/month, inverter check).</li>
+          </ul>
+        </li>
+        <li><b>System Sizes:</b>
+          <ul>
+            <li>1 kW: Runs essentials, 4 units/day, needs 100 sq.ft roof</li>
+            <li>3 kW: Lights, fans, TV, fridge</li>
+            <li>5 kW–10 kW+: Bigger homes, AC load</li>
+          </ul>
+        </li>
+      </ul>
+    `,
+    },
+    {
+        title: "Commercial Rooftop Solar",
+        html: `
+      <ul>
+        <li><b>Description:</b> Solar energy for shops, offices, schools, mid-sized businesses/warehouses–lower your bills, meet green targets.</li>
+        <li><b>Benefits:</b>
+          <ul>
+            <li>Significantly reduce OPEX; typical payback 3–5 years.</li>
+            <li>40% accelerated depreciation/tax benefits.</li>
+            <li>Green branding, appeal to eco-conscious clients.</li>
+            <li>Low maintenance (25 yr panels, 8–10 yr inverters).</li>
+          </ul>
+        </li>
+        <li><b>System Sizes &amp; Use:</b>
+          <ul>
+            <li>10 kW: Small shops/offices (40 units/day)</li>
+            <li>50 kW: Mid-sized premises (200+ units/day)</li>
+            <li>100–500 kW+: Large facilities</li>
+          </ul>
+        </li>
+      </ul>
+    `,
+    },
+    {
+        title: "Industrial Rooftop Solar",
+        html: `
+      <ul>
+        <li><b>Description:</b> High-capacity solar for factories, export parks, large process industries/premises. Major cost savings replacing grid/diesel power.</li>
+        <li><b>Benefits:</b>
+          <ul>
+            <li>Save on grid/diesel bills (100 kW–multi MW possible).</li>
+            <li>ESG/green compliance, carbon-neutrality goals.</li>
+            <li>Fast ROI: 3–5 years, thanks to heavy industrial consumption.</li>
+            <li>Panels last 25 years, low maintenance.</li>
+          </ul>
+        </li>
+        <li><b>System Sizes:</b>
+          <ul>
+            <li>100 kW: Small industries (400–500 units/day)</li>
+            <li>500 kW: Larger factories (2000+ units/day)</li>
+            <li>1 MW+: Large campuses, ground-mount possible</li>
+          </ul>
+        </li>
+      </ul>
+    `,
+    },
+    {
+        title: "Solar High Mast Lighting",
+        html: `
+      <ul>
+        <li><b>Description:</b> Solar high mast is a tall pole (12-30m) topped with powerful LED floodlights, off-grid, with battery. For highways, airports, stadiums, parking, rural locations.</li>
+        <li><b>Features:</b>
+          <ul>
+            <li>Zero electricity bills, main power not needed.</li>
+            <li>Dusk-to-dawn sensors, battery backup (2–3 nights).</li>
+            <li>LEDs: 6–120W (custom); panels: 1–5 kW.</li>
+            <li>Quick installation, ultra-reliable & low-maintenance.</li>
+          </ul>
+        </li>
+      </ul>
+    `,
+    },
+];
+
+function openModal(index) {
+  document.getElementById("modalTitle").innerText = serviceDetails[index].title;
+  document.getElementById("modalBody").innerHTML = serviceDetails[index].html;
+  document.getElementById("serviceModal").style.display = "flex";
+  document.getElementById("closeModal").focus();
+}
+
+document.getElementById("closeModal").onclick = function () {
+  document.getElementById("serviceModal").style.display = "none";
+};
+window.onclick = function (event) {
+  if (event.target === document.getElementById("serviceModal")) {
+    document.getElementById("serviceModal").style.display = "none";
+  }
+};
+window.onkeydown = function (event) {
+  if (event.key === "Escape") {
+    document.getElementById("serviceModal").style.display = "none";
+  }
+};
+
+</script>
 </body>
 </html>

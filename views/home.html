@@ -1,248 +1,517 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>Home - Solar Website</title>
-    <link rel="stylesheet" href="/public/css/style.css" />
-    <style>
-      /* Flex container for side-by-side sections */
+<meta charset="UTF-8" />
+<title>Home - Solar Website</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+<style>
+  /* Container flex layout */
+  .container {
+      display: flex;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 2em auto;
+      gap: 2em;
+      flex-wrap: wrap;
+  }
+
+  /* Carousel styles */
+  .carousel {
+      flex: 1 1 55%;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 15px #aaa;
+      position: relative;
+      height: 445px; /* increased height to align with form */
+  }
+  .slides {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+      height: 100%;
+  }
+  .slide {
+      min-width: 100%;
+      position: relative;
+      color: white;
+      font-size: 1.5em;
+      font-weight: bold;
+      text-shadow: 2px 2px 8px black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+  }
+  .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: -1;
+  }
+  .nav-buttons {
+      position: absolute;
+      width: 100%;
+      top: 50%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+      pointer-events: auto;
+  }
+  .nav-buttons button {
+      background-color: rgba(0,0,0,0.5);
+      border: none;
+      color: white;
+      font-size: 2em;
+      cursor: pointer;
+      padding: 0 12px;
+      user-select: none;
+      border-radius: 50%;
+  }
+
+  /* Enquiry form styles (modern) */
+  form.enquiry-modern {
+    flex: 1 1 40%;
+    background: #fff;
+    border-radius: 13px;
+    padding: 2em 1.3em 1.7em;
+    box-shadow: 0 0 15px #eaf3fc;
+    max-width: 390px;
+    margin: 0 auto;
+    font-family: Arial, sans-serif;
+    height: 445px; /* match carousel height */
+    overflow-y: auto;
+}
+
+  form.enquiry-modern label {
+      margin-top: 1em;
+      font-weight: 600;
+      color: #24243c;
+      letter-spacing: .01em;
+      margin-bottom: .4em;
+      font-size: 1em;
+      display: block;
+  }
+  form.enquiry-modern input[type="text"], 
+  form.enquiry-modern input[type="tel"], 
+  form.enquiry-modern input[type="email"] {
+      width: 100%;
+      padding: 0.54em 0.55em;
+      border-radius: 7px;
+      border: 1.5px solid #dde5ea;
+      font-size: 1em;
+      margin-bottom: 0.2em;
+      transition: border-color 0.2s;
+  }
+  form.enquiry-modern input:focus {
+      border-color: #36b8ff;
+      outline: none;
+  }
+  .bill-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap:.7em;
+      margin: .7em 0 0.5em 0;
+  }
+  .bill-choices input[type="radio"] {
+      display: none;
+  }
+  .bill-choices label {
+      padding: 0.45em 1.15em;
+      border: 1.5px solid #c0cde1;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      color: #172147;
+      font-weight: 550;
+      font-size: .98em;
+      margin-bottom: .5em;
+      transition: background .11s, border-color .13s;
+  }
+  .bill-choices input[type="radio"]:checked + label {
+      background: #eaf4ff;
+      border-color: #36b8ff;
+      color: #36b8ff;
+  }
+  form.enquiry-modern input[type="checkbox"] {
+      accent-color: #36b8ff;
+      scale:1.17;
+      margin-right: 6px;
+      vertical-align: middle;
+  }
+  form.enquiry-modern button[type="submit"] {
+      cursor: pointer;
+      background: #36b8ff;
+      color: white;
+      font-weight: 700;
+      border-radius: 6px;
+      width: 100%;
+      padding: 0.9em;
+      font-size: 1.1em;
+      box-shadow: 0 2px 8px #def1ff;
+      border: none;
+      letter-spacing: 0.05em;
+      margin-top: 1.6em;
+  }
+  form.enquiry-modern a {
+      color: #378cf7;
+      text-decoration: underline;
+      margin-left: 0.3em;
+  }
+  form.enquiry-modern span.required {
+      color: #e74c3c;
+  }
+
+  .message {
+      margin-top: 1em;
+      font-weight: 600;
+      font-size: 1em;
+      text-align: center;
+  }
+  .message.success {
+      color: green;
+  }
+  .message.error {
+      color: red;
+  }
+  
+  /* Budget calculator button at bottom-right fixed */
+  #budgetCalcBtn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: #36b8ff;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      box-shadow: 0 3px 8px rgba(54,184,255,0.7);
+      font-size: 1.15em;
+      font-weight: 700;
+      padding: 14px 24px;
+      cursor: pointer;
+      z-index: 1000;
+      transition: background-color 0.3s ease;
+      user-select: none;
+  }
+  #budgetCalcBtn:hover {
+      background-color: #244f78;
+  }
+
+  /* Modal for calculator */
+  #budgetCalcModal {
+      display: none;
+      position: fixed;
+      z-index: 1500;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0,0,0,0.55);
+      font-family: Arial, sans-serif;
+  }
+  #modalContent {
+      background: white;
+      border-radius: 10px;
+      width: 350px;
+      max-width: 90vw;
+      margin: 5% auto;
+      padding: 2em 2.5em 3em;
+      box-shadow: 0 0 18px #3aa3ffb0;
+      position: relative;
+  }
+  #modalContent h2 {
+      color: #1f4c7c;
+      font-weight: 700;
+      margin-bottom: 1em;
+      text-align: center;
+  }
+  #modalContent label {
+      display: block;
+      margin: 0.6em 0 0.3em;
+      font-weight: 600;
+      color: #333;
+  }
+  #modalContent input[type="number"] {
+      width: 100%;
+      padding: 0.6em;
+      font-size: 1em;
+      border: 1.2px solid #aaa;
+      border-radius: 6px;
+  }
+  #calcResult {
+      margin-top: 1.5em;
+      text-align: center;
+      font-weight: 700;
+      color: #1f4c7c;
+      font-size: 1.2em;
+      min-height: 2em;
+  }
+  #modalContent button {
+      margin-top: 1.5em;
+      width: 100%;
+      padding: 0.85em 0;
+      font-size: 1.1em;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      background: #36b8ff;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #a7d1ff;
+      transition: background-color 0.3s ease;
+  }
+  #modalContent button:hover {
+      background-color: #244f78;
+  }
+  #closeModal {
+      position: absolute;
+      top: 12px;
+      right: 17px;
+      font-size: 1.7em;
+      font-weight: 700;
+      color: #888;
+      cursor: pointer;
+      transition: color 0.3s;
+  }
+  #closeModal:hover {
+      color: #333;
+  }
+  
+  @media(max-width:1100px){
       .container {
-          display: flex;
-          justify-content: space-between;
-          max-width: 1200px;
-          margin: 2em auto;
-          gap: 2em;
-      }
-
-      /* Carousel container styles */
-      .carousel {
-          flex: 1 1 55%; /* take about 55% width */
-          border-radius: 10px;
-          overflow: hidden;
-          box-shadow: 0 0 15px #aaa;
-          position: relative;
-          height: 400px; /* fixed height for consistency */
-      }
-      .slides {
-          display: flex;
-          transition: transform 0.5s ease-in-out;
-          height: 100%;
-      }
-      .slide {
-          min-width: 100%;
-          position: relative;
-          color: white;
-          font-size: 1.5em;
-          font-weight: bold;
-          text-shadow: 2px 2px 8px black;
-          display: flex;
+          flex-direction: column;
           align-items: center;
-          justify-content: center;
-          height: 100%;
       }
-      .slide img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          position: absolute;
-          left: 0;
-          top: 0;
-          z-index: -1;
+      form.enquiry-modern {
+          max-width: 100%;
+          margin: 1em 0;
+          height: auto;
       }
-      .nav-buttons {
-          position: absolute;
-          width: 100%;
-          top: 50%;
-          display: flex;
-          justify-content: space-between;
-          transform: translateY(-50%);
-          pointer-events: auto;
+      .carousel {
+          max-width: 100%;
+          height: 350px;
+          margin-bottom: 1.5em;
       }
-      .nav-buttons button {
-          background-color: rgba(0,0,0,0.5);
-          border: none;
-          color: white;
-          font-size: 2em;
-          cursor: pointer;
-          padding: 0 12px;
-          user-select: none;
-          border-radius: 50%;
-      }
-
-      /* Enquiry form container styles */
-      form {
-          flex: 1 1 40%; /* take about 40% width */
-          background: white;
-          padding: 2em;
-          border-radius: 8px;
-          box-shadow: 0 0 10px #ccc;
-          height: 400px; /* match carousel height */
-          overflow-y: auto; /* scroll if content overflows */
-      }
-      form h2 {
-          color: #1f4c7c;
-          margin-bottom: 1em;
-      }
-      form label {
-          display: block;
-          margin: 0.5em 0 0.2em 0;
-          font-weight: bold;
-          color: #333;
-      }
-      form input, form textarea {
-          width: 100%;
-          padding: 0.6em;
-          border: 1px solid #aaa;
-          border-radius: 4px;
-          font-size: 1em;
-      }
-      form input:invalid, form textarea:invalid {
-          border: 2px solid #e74c3c;
-      }
-      form button {
-          margin-top: 1em;
-          background-color: #1f4c7c;
-          color: #fff;
-          padding: 0.8em 1.2em;
-          border: none;
-          border-radius: 5px;
-          font-size: 1.1em;
-          cursor: pointer;
-          width: 100%;
-      }
-      form button:hover {
-          background-color: #163753;
-      }
-      .message {
-          margin-top: 1em;
-          font-weight: bold;
-      }
-      .message.success {
-          color: green;
-      }
-      .message.error {
-          color: red;
-      }
-    </style>
+  }
+</style>
 </head>
 <body>
-    <nav>
-        <img src="/public/images/logo.png" alt="Logo" class="logo" />
-        <a href="/">Home</a>
-        <a href="/services">Services</a>
-        <a href="/review">Review</a>
-        <a href="/about">About Us</a>
-    </nav>
+  <nav>
+      <img src="/public/images/logo.png" alt="Logo" class="logo" />
+      <a href="/">Home</a>
+      <a href="/services">Services</a>
+      <a href="/review">Review</a>
+      <a href="/about">About Us</a>
+  </nav>
+  
+  <div class="container">
+      <!-- Carousel -->
+      <div class="carousel" aria-label="Photo and Thoughts Carousel">
+          <div class="slides" id="slides">
+              <div class="slide">
+                  <img src="/public/images/img1.jpg" alt="Solar panels on rooftop" />
+                  "Harness the Power of the Sun for a Greener Tomorrow"
+              </div>
+              <div class="slide">
+                  <img src="/public/images/img2.jpg" alt="Solar energy concept" />
+                  "Bright Ideas Begin with Clean Energy"
+              </div>
+              <div class="slide">
+                  <img src="/public/images/img3.jpg" alt="Industrial solar panels" />
+                  "Sustainable Solutions for Industrial Growth"
+              </div>
+          </div>
+          <div class="nav-buttons">
+              <button id="prevBtn" aria-label="Previous Slide">&#10094;</button>
+              <button id="nextBtn" aria-label="Next Slide">&#10095;</button>
+          </div>
+      </div>
+  
+      <!-- Enquiry Form -->
+      <form id="enquiryForm" class="enquiry-modern" novalidate>
+          <label for="fullname">Full Name <span class="required">*</span></label>
+          <input type="text" id="fullname" name="fullname" required minlength="3" autocomplete="name" />
+  
+          <label for="whatsapp">WhatsApp Number <span class="required">*</span></label>
+          <input type="tel" id="whatsapp" name="whatsapp" required pattern="^[0-9\-\+\s]{7,15}$" autocomplete="tel" />
+  
+          <label>Monthly Electricity Bill <span class="required">*</span></label>
+          <div class="bill-choices">
+              <input type="radio" name="bill" id="bill1" value="less1500" required>
+              <label for="bill1">Less than ₹1500</label>
+              <input type="radio" name="bill" id="bill2" value="1500-2500">
+              <label for="bill2">₹1500 - ₹2500</label>
+              <input type="radio" name="bill" id="bill3" value="2500-4000">
+              <label for="bill3">₹2500 - ₹4000</label>
+              <input type="radio" name="bill" id="bill4" value="4000-8000">
+              <label for="bill4">₹4000 - ₹8000</label>
+              <input type="radio" name="bill" id="bill5" value="more8000">
+              <label for="bill5">More than ₹8000</label>
+          </div>
+  
+          <div style="display:flex; gap:1em; flex-wrap: wrap;">
+              <div style="flex:1; min-width:140px;">
+                  <label for="pincode">Pin code <span class="required">*</span></label>
+                  <input type="text" id="pincode" name="pincode" required minlength="4" maxlength="6" pattern="[0-9]+" autocomplete="postal-code"/>
+              </div>
+              <div style="flex:1; min-width:140px;">
+                  <label for="city">City</label>
+                  <input type="text" id="city" name="city" autocomplete="address-level2"/>
+              </div>
+          </div>
+  
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email"/>
+  
+          <label style="margin-top:1.2em; font-size:.95em; display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; white-space: nowrap;">
+              <input type="checkbox" id="terms" required style="margin-right:8px" />
+              I agree to PPD Solar's 
+              <a href="#" target="_blank" rel="noopener noreferrer">terms of service</a> &amp; 
+              <a href="#" target="_blank" rel="noopener noreferrer">privacy policy</a>
+          </label>
+  
+          <button type="submit">Yes! Reduce my electricity bill</button>
+          <div class="message" id="formMessage"></div>
+      </form>
+  </div>
 
-    <div class="container">
-        <!-- Carousel Section -->
-        <div class="carousel" aria-label="Photo and Thoughts Carousel">
-            <div class="slides" id="slides">
-                <div class="slide">
-                    <img src="/static/images/solar1.jpg" alt="Solar panels on rooftop" />
-                    "Harness the Power of the Sun for a Greener Tomorrow"
-                </div>
-                <div class="slide">
-                    <img src="/static/images/solar2.jpg" alt="Solar energy concept" />
-                    "Bright Ideas Begin with Clean Energy"
-                </div>
-                <div class="slide">
-                    <img src="/static/images/solar3.jpg" alt="Industrial solar panels" />
-                    "Sustainable Solutions for Industrial Growth"
-                </div>
-            </div>
-            <div class="nav-buttons">
-                <button id="prevBtn" aria-label="Previous Slide">&#10094;</button>
-                <button id="nextBtn" aria-label="Next Slide">&#10095;</button>
-            </div>
-        </div>
+  <!-- Permanent Budget Calculator Button -->
+  <button id="budgetCalcBtn" aria-label="Open Budget Calculator">Budget Calculator</button>
 
-        <!-- Enquiry Form Section -->
-        <form id="enquiryForm" novalidate>
-            <h2>Get in Touch - Enquiry Form</h2>
-            <label for="name">Name *</label>
-            <input type="text" id="name" name="name" required minlength="3" />
+  <!-- Modal Budget Calculator -->
+  <div id="budgetCalcModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div id="modalContent">
+      <span id="closeModal" role="button" aria-label="Close Calculator">&times;</span>
+      <h2 id="modalTitle">Solar Budget Calculator</h2>
 
-            <label for="email">Email *</label>
-            <input type="email" id="email" name="email" required />
+      <label for="systemSize">System Size (kW)</label>
+      <input type="number" id="systemSize" min="0" step="0.01" placeholder="e.g. 3.5" />
 
-            <label for="phone">Phone Number *</label>
-            <input type="tel" id="phone" name="phone" required pattern="^[0-9\-\+\s]{7,15}$" />
+      <label for="costPerKW">Cost per kW (₹)</label>
+      <input type="number" id="costPerKW" min="0" placeholder="e.g. 70000" value="70000" />
 
-            <label for="message">Message *</label>
-            <textarea id="message" name="message" required minlength="10"></textarea>
+      <button id="calculateBudget">Calculate</button>
 
-            <button type="submit">Submit</button>
-            <div class="message" id="formMessage"></div>
-        </form>
+      <div id="calcResult"></div>
     </div>
+  </div>
 
-    <script>
-      const slides = document.getElementById('slides');
-      const slideCount = slides.children.length;
-      let index = 0;
+<script>
+  // Carousel JS
+  const slides = document.getElementById('slides');
+  const slideCount = slides.children.length;
+  let index = 0;
+  document.getElementById('nextBtn').addEventListener('click', () => {
+      index = (index + 1) % slideCount;
+      updateCarousel();
+  });
+  document.getElementById('prevBtn').addEventListener('click', () => {
+      index = (index - 1 + slideCount) % slideCount;
+      updateCarousel();
+  });
+  function updateCarousel() {
+      slides.style.transform = `translateX(${-index * 100}%)`;
+  }
+  setInterval(() => {
+      index = (index + 1) % slideCount;
+      updateCarousel();
+  }, 5000);
 
-      document.getElementById('nextBtn').addEventListener('click', () => {
-          index = (index + 1) % slideCount;
-          updateCarousel();
-      });
+  // Enquiry form JS
+  const form = document.getElementById('enquiryForm');
+  const formMessage = document.getElementById('formMessage');
 
-      document.getElementById('prevBtn').addEventListener('click', () => {
-          index = (index - 1 + slideCount) % slideCount;
-          updateCarousel();
-      });
-
-      function updateCarousel() {
-          slides.style.transform = `translateX(${-index * 100}%)`;
+  form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formMessage.textContent = '';
+      if (!form.checkValidity()) {
+          formMessage.textContent = 'Please fill all required fields properly.';
+          formMessage.className = 'message error';
+          return;
       }
 
-      // Auto slide every 5 seconds
-      setInterval(() => {
-          index = (index + 1) % slideCount;
-          updateCarousel();
-      }, 5000);
+      // Construct form data object
+      const formData = {
+          fullname: form.fullname.value.trim(),
+          whatsapp: form.whatsapp.value.trim(),
+          bill: form.bill.value,
+          pincode: form.pincode.value.trim(),
+          city: form.city.value.trim(),
+          email: form.email.value.trim(),
+          termsAccepted: form.terms.checked
+      };
 
-      // Enquiry form submit and validation
-      const form = document.getElementById('enquiryForm');
-      const formMessage = document.getElementById('formMessage');
-
-      form.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          formMessage.textContent = '';
-          if (!form.checkValidity()) {
-              formMessage.textContent = 'Please fill all required fields properly.';
-              formMessage.className = 'message error';
-              return;
-          }
-
-          const formData = {
-              name: form.name.value.trim(),
-              email: form.email.value.trim(),
-              phone: form.phone.value.trim(),
-              message: form.message.value.trim()
-          };
-
-          try {
-              const response = await fetch('/api/enquiry', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(formData)
-              });
-              if (!response.ok) throw new Error('Network response was not ok');
-              const data = await response.json();
-              if(data.success){
-                  formMessage.textContent = 'Thank you for your enquiry! We will get back to you shortly.';
-                  formMessage.className = 'message success';
-                  form.reset();
-              } else {
-                  formMessage.textContent = 'Failed to submit enquiry. Please try again later.';
-                  formMessage.className = 'message error';
-              }
-          } catch (error) {
-              formMessage.textContent = 'Error submitting form: ' + error.message;
+      try {
+          const response = await fetch('/api/enquiry', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(formData)
+          });
+          if (!response.ok) throw new Error('Network response was not ok');
+          const data = await response.json();
+          if(data.success){
+              formMessage.textContent = 'Thank you for your enquiry! We will get back to you shortly.';
+              formMessage.className = 'message success';
+              form.reset();
+          } else {
+              formMessage.textContent = 'Failed to submit enquiry. Please try again later.';
               formMessage.className = 'message error';
           }
-      });
-    </script>
+      } catch (error) {
+          formMessage.textContent = 'Error submitting form: ' + error.message;
+          formMessage.className = 'message error';
+      }
+  });
+
+  // Budget Calculator Button and Modal
+  const budgetBtn = document.getElementById('budgetCalcBtn');
+  const modal = document.getElementById('budgetCalcModal');
+  const closeModalBtn = document.getElementById('closeModal');
+  const calculateBtn = document.getElementById('calculateBudget');
+  const calcResult = document.getElementById('calcResult');
+
+  budgetBtn.addEventListener('click', () => {
+      modal.style.display = 'block';
+      document.getElementById('systemSize').focus();
+  });
+
+  closeModalBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+      calcResult.textContent = '';
+      document.getElementById('systemSize').value = '';
+      document.getElementById('costPerKW').value = '70000';
+  });
+
+  window.addEventListener('click', (e) => {
+      if(e.target === modal){
+          modal.style.display = 'none';
+          calcResult.textContent = '';
+          document.getElementById('systemSize').value = '';
+          document.getElementById('costPerKW').value = '70000';
+      }
+  });
+
+  calculateBtn.addEventListener('click', () => {
+      const systemSize = parseFloat(document.getElementById('systemSize').value);
+      const costPerKW = parseFloat(document.getElementById('costPerKW').value);
+
+      if(isNaN(systemSize) || systemSize <= 0){
+          calcResult.style.color = 'red';
+          calcResult.textContent = 'Please enter a valid system size.';
+          return;
+      }
+      if(isNaN(costPerKW) || costPerKW <= 0){
+          calcResult.style.color = 'red';
+          calcResult.textContent = 'Please enter a valid cost per kW.';
+          return;
+      }
+
+      const totalCost = systemSize * costPerKW;
+      calcResult.style.color = '#1f4c7c';
+      calcResult.textContent = `Estimated Budget: ₹${totalCost.toLocaleString(undefined, {maximumFractionDigits:0})}`;
+  });
+
+</script>
 </body>
 </html>
